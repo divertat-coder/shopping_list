@@ -78,6 +78,21 @@
     <p class="hint" id="ver"></p>
   </div>
 </div>
+<div id="qtyDlg" class="overlay hidden">
+  <div class="sheet">
+    <h2 id="qName"></h2>
+    <label>Количество (необязательно)
+      <input id="qInput" type="text" maxlength="20" placeholder="Например: 2, 1 л, 500 г" autocomplete="off" enterkeyhint="done">
+    </label>
+    <div id="qQuick" class="quick">
+      <button class="btn" data-q="1">1</button><button class="btn" data-q="2">2</button><button class="btn" data-q="3">3</button><button class="btn" data-q="5">5</button><button class="btn" data-q="1 кг">1 кг</button><button class="btn" data-q="1 л">1 л</button>
+    </div>
+    <div class="row">
+      <button id="qOk" class="btn primary">Добавить</button>
+      <button id="qCancel" class="btn">Отмена</button>
+    </div>
+  </div>
+</div>
 <div id="toast" class="toast hidden"></div>
 <script src="app.js"></script>
 </body>

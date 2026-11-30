@@ -81,3 +81,6 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 #btnRefresh{font-size:1.6rem;line-height:1}
 #btnRefresh.spin{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.quick .btn{min-width:52px}

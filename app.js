@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '5 (уведомления)';
+const APP_VERSION = '6 (количество при добавлении)';
 /*
   Список покупок. Данные общие для всех телефонов: хранятся в Google Таблице (через скрипт Google).
   Телефон держит копию (работает без интернета) и очередь неотправленных действий.
@@ -173,7 +173,9 @@ $('#pickBody').onclick = e => {
     const pid = chip.dataset.pid;
     if (ui.edit) return editProduct(pid);
     const inList = view.list.some(i => i.pid === pid);
-    return act(inList ? {t: 'rm', pid} : {t: 'add', pid});
+    if (inList) return act({t: 'rm', pid});
+    const p = byId().get(pid);
+    return askQtyDlg(p ? p.name : '', '', 'Добавить', q => act({t: 'add', pid, q}));
   }
   const h = e.target.closest('[data-cat]');
   if (h && !search.trim()) { ui.closed[h.dataset.cat] = !ui.closed[h.dataset.cat]; lsSet(K.ui, ui); renderPick(); }
@@ -240,9 +242,22 @@ $('#listBody').onclick = e => {
 };
 function askQty(pid) {
   const it = view.list.find(i => i.pid === pid), p = byId().get(pid); if (!it || !p) return;
-  const v = prompt('Количество для «' + p.name + '»\nНапример: 2, 1 л, 500 г. Пусто — убрать.', it.qty || '');
-  if (v === null) return;
-  act({t: 'qty', pid, q: v.trim().slice(0, 20)});
+  askQtyDlg(p.name, it.qty || '', 'Сохранить', q => act({t: 'qty', pid, q}));
+}
+/* Окно «Количество»: пусто и «Добавить» — продукт без количества; «Отмена» или касание фона — ничего не делать */
+function askQtyDlg(name, initial, okText, cb) {
+  $('#qName').textContent = name;
+  const inp = $('#qInput'); inp.value = initial;
+  $('#qOk').textContent = okText;
+  $('#qtyDlg').classList.remove('hidden');
+  setTimeout(() => { inp.focus(); inp.select(); }, 50);
+  const close = () => { $('#qtyDlg').classList.add('hidden'); inp.onkeydown = null; $('#qOk').onclick = $('#qCancel').onclick = $('#qtyDlg').onclick = $('#qQuick').onclick = null; };
+  const ok = () => { const q = inp.value.trim().slice(0, 20); close(); cb(q); };
+  $('#qOk').onclick = ok;
+  $('#qCancel').onclick = close;
+  $('#qtyDlg').onclick = e => { if (e.target.id === 'qtyDlg') close(); };
+  $('#qQuick').onclick = e => { const b = e.target.closest('[data-q]'); if (b) { inp.value = b.dataset.q; ok(); } };
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } else if (e.key === 'Escape') close(); };
 }
 $('#btnDone').onclick = () => {
   const checked = view.list.filter(i => i.checked).length;
